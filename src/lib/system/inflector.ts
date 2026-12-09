@@ -349,18 +349,29 @@ export default class Inflector {
     }
 
     if (irregular) {
-      for (const key in irregular) {
-        if (lowercase.match(`${key}$`)) {
-          const substitution = irregular[key] as string;
+      // When more than one irregular word ends the word, the longest one wins:
+      // a custom 'human' -> 'humans' is used over the built-in 'man' -> 'men'.
+      let longest: string | undefined;
 
-          // Keep a capital first letter: 'Child' -> 'Children', 'SalesPerson' -> 'SalesPeople'.
-          return word.replace(new RegExp(`${key}$`, 'i'), (matched) => {
-            const first = matched.charAt(0);
-            return first === first.toLowerCase()
-              ? substitution
-              : capitalize(substitution);
-          });
+      for (const key in irregular) {
+        if (
+          lowercase.match(`${key}$`) &&
+          (longest === undefined || key.length > longest.length)
+        ) {
+          longest = key;
         }
+      }
+
+      if (longest !== undefined) {
+        const substitution = irregular[longest] as string;
+
+        // Keep a capital first letter: 'Child' -> 'Children', 'SalesPerson' -> 'SalesPeople'.
+        return word.replace(new RegExp(`${longest}$`, 'i'), (matched) => {
+          const first = matched.charAt(0);
+          return first === first.toLowerCase()
+            ? substitution
+            : capitalize(substitution);
+        });
       }
     }
 
