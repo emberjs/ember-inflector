@@ -618,9 +618,40 @@ module('Unit | Utility | inflector', function (hooks) {
     inflector.irregular('woman', 'womenfolk');
     inflector.irregular('unitOfMeasure', 'unitsOfMeasure');
 
-    assert.equal(inflector.pluralize('SalesWoman'), 'SalesWomen');
+    assert.equal(inflector.pluralize('SalesWoman'), 'SalesWomenfolk');
     assert.equal(inflector.pluralize('UnitOfMeasure'), 'UnitsOfMeasure');
     assert.equal(inflector.singularize('UnitsOfMeasure'), 'UnitOfMeasure');
+  });
+
+  test('the longest irregular word at the end of the word wins', function (assert) {
+    const inflector = new Inflector(Inflector.defaultRules);
+    inflector.irregular('human', 'humans');
+
+    // 'human' also ends with the built-in irregular word 'man'.
+    assert.equal(inflector.pluralize('human'), 'humans');
+    assert.equal(inflector.pluralize('Human'), 'Humans');
+    assert.equal(inflector.pluralize('big-human'), 'big-humans');
+    assert.equal(inflector.singularize('humans'), 'human');
+    assert.equal(inflector.pluralize('woman'), 'women');
+
+    // The order the irregular words are added in does not matter.
+    inflector.irregular('arma-branca', 'armas-brancas');
+    inflector.irregular('acessorio-arma-branca', 'acessorios-armas-brancas');
+    inflector.irregular('repositorio-bem', 'repositorios-bens');
+    inflector.irregular('bem', 'bens');
+
+    assert.equal(
+      inflector.pluralize('acessorio-arma-branca'),
+      'acessorios-armas-brancas',
+    );
+    assert.equal(
+      inflector.singularize('acessorios-armas-brancas'),
+      'acessorio-arma-branca',
+    );
+    assert.equal(inflector.pluralize('arma-branca'), 'armas-brancas');
+    assert.equal(inflector.pluralize('repositorio-bem'), 'repositorios-bens');
+    assert.equal(inflector.singularize('repositorios-bens'), 'repositorio-bem');
+    assert.equal(inflector.singularize('bens'), 'bem');
   });
 
   test('Inflector.pluralize passes same test cases as ActiveSupport::Inflector#pluralize', function (assert) {
