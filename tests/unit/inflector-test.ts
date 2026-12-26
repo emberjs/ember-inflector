@@ -654,6 +654,49 @@ module('Unit | Utility | inflector', function (hooks) {
     assert.equal(inflector.singularize('bens'), 'bem');
   });
 
+  test('an irregular rule wins over an earlier uncountable rule', function (assert) {
+    const inflector = new Inflector(Inflector.defaultRules);
+
+    assert.equal(inflector.pluralize('information'), 'information');
+    assert.equal(inflector.singularize('police'), 'police');
+
+    // The singular word is uncountable by default.
+    inflector.irregular('information', 'informations');
+
+    assert.equal(inflector.pluralize('information'), 'informations');
+    assert.equal(inflector.pluralize('Information'), 'Informations');
+    assert.equal(inflector.pluralize('user-information'), 'user-informations');
+    assert.equal(inflector.singularize('informations'), 'information');
+
+    // The plural word is uncountable by default.
+    inflector.irregular('policeman', 'police');
+
+    assert.equal(inflector.singularize('police'), 'policeman');
+    assert.equal(inflector.pluralize('policeman'), 'police');
+
+    // Uncountable words are stored in lowercase.
+    inflector.uncountable('taxInfo');
+    inflector.uncountable('taxInfos');
+    inflector.irregular('taxInfo', 'taxInfos');
+
+    assert.equal(inflector.pluralize('taxInfo'), 'taxInfos');
+    assert.equal(inflector.singularize('taxInfos'), 'taxInfo');
+
+    // Other uncountable words are left alone.
+    assert.equal(inflector.pluralize('equipment'), 'equipment');
+  });
+
+  test('an uncountable rule wins over an earlier irregular rule', function (assert) {
+    const inflector = new Inflector(Inflector.defaultRules);
+
+    inflector.irregular('information', 'informations');
+    assert.equal(inflector.pluralize('information'), 'informations');
+
+    inflector.uncountable('information');
+    assert.equal(inflector.pluralize('information'), 'information');
+    assert.equal(inflector.singularize('information'), 'information');
+  });
+
   test('Inflector.pluralize passes same test cases as ActiveSupport::Inflector#pluralize', function (assert) {
     const inflector = new Inflector(Inflector.defaultRules);
 

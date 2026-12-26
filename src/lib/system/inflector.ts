@@ -263,6 +263,10 @@ export default class Inflector {
     if (this._cacheUsed) {
       this.purgeCache();
     }
+    // Uncountable words are checked first, so the irregular rule would never be
+    // used for them.
+    delete this.rules.uncountable[singular.toLowerCase()];
+    delete this.rules.uncountable[plural.toLowerCase()];
     loadIrregular(this.rules, [[singular, plural]]);
   }
 
